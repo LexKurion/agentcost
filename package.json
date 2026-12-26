@@ -1,6 +1,6 @@
 {
   "name": "@lexkurion/agentcost",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local SQLite cost ledger and chargeback reports for AI agents",
   "type": "module",
   "license": "MIT",

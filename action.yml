@@ -1,0 +1,37 @@
+name: "AgentCost LLM Budget Gate"
+description: "Report LLM and AI agent tool-call cost totals from a local SQLite ledger and fail CI when spending exceeds your budget."
+author: "LexKurion"
+branding:
+  icon: "dollar-sign"
+  color: "green"
+
+inputs:
+  db:
+    description: "Path to the AgentCost SQLite database"
+    required: true
+  budget:
+    description: "Optional USD budget cap (exits 1 when exceeded)"
+    required: false
+    default: ""
+  by:
+    description: "Group totals by team, project, workflow, or provider"
+    required: false
+    default: "team"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - name: Run agentcost report
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_DB: ${{ inputs.db }}
+        INPUT_BUDGET: ${{ inputs.budget }}
+        INPUT_BY: ${{ inputs.by }}
+      run: |
+        ARGS=(report --by "$INPUT_BY" --db "$INPUT_DB" --json)
+        if [ -n "$INPUT_BUDGET" ]; then ARGS+=(--budget "$INPUT_BUDGET"); fi
+        node "$ACTION_PATH/bin/agentcost.ts" "${ARGS[@]}"
