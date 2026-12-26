@@ -1,0 +1,11 @@
+{
+  "provider": "example",
+  "model": "model-a",
+  "inputTokens": 1200,
+  "outputTokens": 650,
+  "latencyMs": 840,
+  "workflow": "support-triage",
+  "team": "platform",
+  "project": "helpdesk-agent",
+  "toolCalls": 2
+}

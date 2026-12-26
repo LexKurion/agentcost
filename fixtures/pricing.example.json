@@ -1,0 +1,9 @@
+{
+  "models": {
+    "example/model-a": {
+      "inputPerMillionUsd": 2,
+      "outputPerMillionUsd": 8,
+      "toolCallUsd": 0.01
+    }
+  }
+}
