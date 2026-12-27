@@ -64,7 +64,7 @@ export class AgentCostStore {
   constructor(path: string, pricing: Pricing) {
     this.pricing = pricing;
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
+    this.db = new DatabaseSync(path, { timeout: 5000 });
     this.db.exec(`CREATE TABLE IF NOT EXISTS usage (
       id INTEGER PRIMARY KEY, timestamp TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL,
       input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, latency_ms REAL NOT NULL,
