@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +22,12 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
   const pricingPath = flagValue(flags, "pricing");
   if (!pricingPath && (command === "add" || command === "import")) throw new Error("--pricing pricing.json is required for add/import");
   const pricing = pricingPath ? await jsonFile<Pricing>(pricingPath) : { models: {} };
-  const store = new AgentCostStore(dbPath(flags), pricing);
+  const path = dbPath(flags);
+  // Reading must not create an empty database: a wrong --db would report zero spend.
+  if ((command === "report" || command === "export") && path !== ":memory:" && !existsSync(path)) {
+    throw new Error(`No usage database at ${path}. Run add or import first, or check --db.`);
+  }
+  const store = new AgentCostStore(path, pricing);
   try {
     let output: unknown;
     if (command === "add") {
@@ -43,7 +49,7 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
       if (flags.has("budget") && (budget === undefined || !Number.isFinite(budget) || budget < 0)) {
         throw new Error("--budget must be a non-negative USD amount");
       }
-      output = { ...report, budgetAlert: budget !== undefined && report.totalUsd > budget };
+      output = { ...report, budgetAlert: budget !== undefined && report.totalUsd > budget + 1e-9 };
       if ((output as { budgetAlert: boolean }).budgetAlert) process.exitCode = 1;
     } else {
       throw new Error(`Unknown command: ${command}`);
